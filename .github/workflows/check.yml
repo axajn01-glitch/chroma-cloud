@@ -1,0 +1,28 @@
+name: Check static app and PLY formats
+on:
+  push:
+  pull_request:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test PLY parser fixtures
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Generate test media
+        run: python tests/make_test_assets.py
+      - name: Check inline browser JS syntax
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path('index.html').read_text()
+          js=re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',s,re.S|re.I)
+          assert len(js)==1, f'Expected one inline app script, got {len(js)}'
+          Path('/tmp/chroma_app_check.js').write_text(js[0])
+          PY
+          node --check /tmp/chroma_app_check.js
