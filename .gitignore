@@ -1,0 +1,16 @@
+# Generated assets, exported point clouds and caches
+/tests/generated/
+*.ply
+*.xyz
+*.pts
+*.glb
+*.gltf
+*.bin
+__pycache__/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example
