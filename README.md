@@ -4,6 +4,8 @@
 
 CHROMA CLOUD 是一个无需后端的单文件浏览器工具。它将 PNG/JPG/WebP 图片或标准 glTF 2.0 GLB 模型采样为带 RGB 颜色的点云，导出 PLY / XYZ 文件。所有输入在浏览器本地处理。
 
+![CHROMA CLOUD GLB 点云界面预览（缩略图）](assets/preview-glb-solid.png)
+
 ## 快速开始
 
 1. 下载 [index.html](index.html)，使用 Chrome 或 Edge 打开（也可以将静态文件托管在 GitHub Pages）。
