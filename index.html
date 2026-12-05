@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<title>CHROMA CLOUD V2.5.1 · Image / GLB to Color Point Cloud</title>
+<meta name="description" content="CHROMA CLOUD: 图片与 GLB 转彩色 PLY 点云。本地浏览器处理，提供可选粒子数量、表面采样、实体填充以及 ASCII / Binary PLY 导出。" />
+<style>
+:root{--bg:#0c1016;--panel:#121821;--panel2:#171e29;--line:#27313d;--text:#f2f5fa;--muted:#8794a5;--subtle:#536173;--accent:#b7d2ff;--accentDark:#202e43;--radius:15px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #a6cafa;outline-offset:3px}header{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 clamp(20px,3vw,48px)}.identity{display:flex;gap:15px;align-items:center}.logo{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:var(--accentDark);border:1px solid #344b67}.logo svg{width:26px;height:26px}.title{font-weight:750;font-size:15px;letter-spacing:.09em}.subtitle{font-size:11px;color:var(--muted);margin-top:5px;letter-spacing:.045em}.privacy{font-size:12px;color:#b2c9e3;display:flex;gap:8px;align-items:center;white-space:nowrap}.privacy i{width:7px;height:7px;background:#83cdaa;border-radius:50%;box-shadow:0 0 0 4px #83cdaa12}.app{max-width:1780px;margin:auto;display:grid;grid-template-columns:360px minmax(0,1fr);min-height:calc(100vh - 78px)}aside{border-right:1px solid var(--line);padding:30px 25px 35px;display:flex;flex-direction:column;gap:23px}.section{display:flex;flex-direction:column;gap:13px}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.heading h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.07em}.hint,.label-note{font-size:11px;color:var(--muted)}.drop{border:1px dashed #405268;border-radius:13px;background:linear-gradient(135deg,#15202c,#141a23);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;height:160px;transition:border-color .2s,background .2s;text-align:center;padding:14px;position:relative;overflow:hidden;cursor:pointer}.drop:hover,.drop.dragover{border-color:#9fbddf;background:#1c2a39}.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}.upload-icon{width:41px;height:41px;background:#283748;border:1px solid #344e68;border-radius:12px;display:grid;place-items:center}.drop strong{font-size:13px;font-weight:600}.drop small{font-size:11px;color:var(--muted)}.source{display:none;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);padding:10px;border-radius:12px}.thumb{width:50px;height:50px;border-radius:7px;object-fit:cover;background:#242e3b}.filemeta{min-width:0}.filename{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:235px}.resolution{font-size:11px;color:var(--muted);margin-top:6px}.divider{height:1px;background:var(--line);margin:0 -1px}.count-row{display:flex;align-items:center;justify-content:space-between}.count{width:126px;background:#1d2733;border:1px solid #344356;color:var(--text);border-radius:8px;height:39px;font-weight:650;font-variant-numeric:tabular-nums;padding:0 12px;text-align:right;font-size:16px;outline:none}.count:focus{border-color:#aac7eb}.range{width:100%;height:5px;appearance:none;-webkit-appearance:none;background:linear-gradient(to right,#b7d2ff 0%,#b7d2ff var(--progress,38%),#344252 var(--progress,38%),#344252 100%);border-radius:10px;cursor:pointer;margin:5px 0 3px}.range::-webkit-slider-thumb{appearance:none;width:15px;height:15px;background:#f0f5ff;border:3px solid #b7d2ff;border-radius:50%;box-shadow:0 0 0 5px #bfd7ff12}.range::-moz-range-thumb{width:11px;height:11px;background:#f0f5ff;border:3px solid #b7d2ff;border-radius:50%}.rangeticks{display:flex;justify-content:space-between;color:var(--subtle);font-size:10px}.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.preset{border:1px solid #314052;color:#a7b7c9;background:#171f29;border-radius:7px;padding:8px 2px;font-size:11px}.preset.active{background:#293c53;border-color:#7395bb;color:#e1edfc}.modes{display:grid;grid-template-columns:1fr 1fr;gap:9px}.mode{background:#171f29;border:1px solid #303c4a;color:#9baabd;padding:13px 10px;text-align:left;border-radius:10px;display:flex;flex-direction:column;gap:7px;min-height:78px}.mode strong{font-size:12px;font-weight:650;color:#d9e2ed}.mode span{font-size:10px;line-height:1.5}.mode.active{background:#233247;border-color:#7595b7}.mode.active strong{color:#f3f7fd}.inline-line{display:flex;align-items:center;justify-content:space-between;gap:10px}.inline-line label{font-size:12px;color:#c7d2e0}.smallrange{width:50%;accent-color:#b7d2ff}.options select{background:#1d2631;border:1px solid #344153;color:#dbe6f2;border-radius:7px;padding:8px;font-size:11px}.toggle{display:flex;align-items:center;gap:9px;font-size:12px;color:#c7d2e0}.toggle input{accent-color:#b7d2ff;width:15px;height:15px}.foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}.action{border:0;border-radius:11px;background:#c0d7f4;color:#172437;min-height:46px;font-weight:750;font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px}.action:disabled{background:#3c4857;color:#8290a1;cursor:not-allowed}.secondary{min-height:42px;border:1px solid #426080;background:#243950;color:#e4efff;border-radius:10px;font-weight:650;font-size:12px}.secondary:disabled{border-color:#2e3a46;color:#69798a;background:#1a232d;cursor:not-allowed}.footnote{font-size:10px;text-align:center;color:#738395;line-height:1.6}.workspace{padding:27px clamp(18px,3vw,42px) 30px;display:flex;flex-direction:column;gap:17px;min-width:0}.workspace-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}.workspace-head h1{font-size:25px;font-weight:600;margin:0;letter-spacing:-.045em}.workspace-head p{color:var(--muted);font-size:12px;margin:9px 0 0}.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid #324456;padding:9px 12px;border-radius:20px;font-size:11px;color:#b6c7da;background:#151e29}.pill .dot{height:6px;width:6px;border-radius:50%;background:#80c8a4}.stage{position:relative;flex:1;min-height:455px;overflow:hidden;border:1px solid #273441;background:radial-gradient(ellipse at 50% 42%,#172333,#0c131d 61%,#0b1019 100%);border-radius:17px}.stage:before{content:"";position:absolute;inset:0;opacity:.09;pointer-events:none;background-image:linear-gradient(#6e86a5 1px,transparent 1px),linear-gradient(90deg,#6e86a5 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,transparent,black 30%,black 70%,transparent)}canvas{width:100%;height:100%;position:absolute;inset:0;display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}.empty{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px}.empty svg{max-width:180px;width:31%;filter:drop-shadow(0 0 34px #6381a430)}.empty strong{font-weight:600;color:#d8e4f3;font-size:15px}.empty span{color:#7489a1;font-size:12px}.stage-top{position:absolute;top:21px;left:22px;right:21px;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}.stagelabel{font-size:10px;color:#b5c6d8;text-transform:uppercase;letter-spacing:.12em;border:1px solid #324354;padding:7px 9px;border-radius:7px;background:#111a25ac}.stage-controls{display:flex;gap:7px;pointer-events:auto}.stage-controls button{color:#aabdd2;background:#1a2734cc;border:1px solid #3a4c5e;border-radius:7px;padding:7px 10px;font-size:11px}.stage-bottom{position:absolute;bottom:19px;left:22px;right:20px;display:flex;align-items:end;justify-content:space-between;gap:12px;pointer-events:none}.coordinates{font-size:11px;color:#8296ac;font-variant-numeric:tabular-nums}.usage{font-size:11px;color:#8ca0b6}.bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{background:#121a24;border:1px solid #26323e;border-radius:12px;padding:14px 16px;min-height:78px}.statlabel{font-size:11px;color:#8497aa}.statvalue{margin-top:8px;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.statvalue .unit{font-size:11px;font-weight:400;color:var(--muted)}.note{color:#7b90a5;font-size:11px;line-height:1.7;padding:0 3px}.toast{position:fixed;bottom:23px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#29394b;color:#e9f2fc;padding:11px 18px;border:1px solid #516a84;border-radius:10px;z-index:30;font-size:12px;transition:transform .22s,opacity .22s;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.loading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0c131bcf;backdrop-filter:blur(3px);flex-direction:column;gap:18px;font-size:13px;color:#d8e5f4}.loading.visible{display:flex}.spin{width:26px;height:26px;border-radius:50%;border:2px solid #455e7a;border-top-color:#d1e5ff;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:920px){.app{grid-template-columns:310px minmax(0,1fr)}aside{padding:24px 18px}.workspace{padding:24px 18px}.workspace-head h1{font-size:21px}.stage{min-height:400px}.bottom{gap:8px}.stat{padding:12px 11px}}@media(max-width:720px){header{height:66px;padding:0 18px}.privacy{font-size:10px}.app{display:flex;flex-direction:column}aside{border-right:0;border-bottom:1px solid var(--line);gap:20px}.workspace{gap:14px;padding:21px 16px}.stage{min-height:370px}.workspace-head h1{font-size:20px}.bottom{gap:7px}.statvalue{font-size:14px}.note{font-size:10px}.usage{display:none}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001s!important;transition-duration:.001s!important}}
+
+/* v2 — model import and simplified source switch */
+.source-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;background:#131c26;border:1px solid #283a4c;border-radius:12px}
+.source-tab{border:0;border-radius:9px;background:transparent;color:#8b9eb2;padding:11px 8px;font-size:12px;font-weight:650;transition:.2s}
+.source-tab.active{background:#2a3b50;color:#edf6ff;box-shadow:0 1px 8px #050b124d}
+.model-drop{height:156px}.model-icon{font-size:25px;color:#bfd8fa;font-weight:250}
+.glb-section[hidden],.image-section[hidden],.model-settings[hidden],.image-settings[hidden],.image-options[hidden],.model-extra[hidden]{display:none !important}
+.model-source-icon{display:grid;place-items:center;flex:none;width:50px;height:50px;border:1px solid #37516a;border-radius:7px;background:#243448;color:#c1d9f3;font-size:11px;font-weight:750}
+.small-note{border:1px solid #304050;background:#15202b;padding:10px 12px;border-radius:9px;font-size:11px;line-height:1.6;color:#9db0c6}
+.model-modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.model-modes .mode{padding:10px 8px;min-height:82px}.model-modes .mode strong{font-size:11px}.model-modes .mode span{font-size:10px}
+.mode:focus-visible,.source-tab:focus-visible{outline:2px solid #c0dcff}
+@media(max-width:430px){.model-modes{grid-template-columns:1fr 1fr}.model-modes .mode:last-child{grid-column:span 2}}
+.export-format-line{background:#151e29;border:1px solid #293a4d;border-radius:9px;padding:8px 9px}.export-format-line label{font-size:11px;color:#b7c9db;white-space:nowrap}.export-format-line select{max-width:210px;width:62%;background:#1b2939;color:#e6f1ff;border:1px solid #405974;border-radius:6px;padding:8px 6px;font-size:11px}.footnote{min-height:31px}
+</style>
+</head>
+<body>
+<header>
+  <div class="identity">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="6" cy="6" r="2" fill="#B8D3F9"/><circle cx="13" cy="6" r="2" fill="#799DC8"/><circle cx="20" cy="6" r="2" fill="#B8D3F9"/><circle cx="6" cy="13" r="2" fill="#668EBC"/><circle cx="13" cy="13" r="2" fill="#D9E9FF"/><circle cx="20" cy="13" r="2" fill="#668EBC"/><circle cx="6" cy="20" r="2" fill="#B8D3F9"/><circle cx="13" cy="20" r="2" fill="#799DC8"/><circle cx="20" cy="20" r="2" fill="#B8D3F9"/></svg></div>
+    <div><div class="title">CHROMA CLOUD</div><div class="subtitle">IMAGE &amp; GLB TO 3D PLY · V2.5.1</div></div>
+  </div>
+  <div class="privacy"><i></i> 仅在浏览器本地处理 · 无需上传</div>
+</header>
+<div class="app">
+<aside>
+  <div class="source-tabs" role="tablist" aria-label="选择转换来源">
+    <button id="imageTab" class="source-tab active" type="button" role="tab" aria-selected="true">图片 → PLY</button>
+    <button id="glbTab" class="source-tab" type="button" role="tab" aria-selected="false">GLB 3D → PLY</button>
+  </div>
+  <section class="section image-section" id="imageSection">
+    <div class="heading"><h2>01 / 导入图片</h2><span class="hint">PNG · JPG · WebP · GIF 静态帧</span></div>
+    <label class="drop" id="drop" tabindex="0">
+      <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" aria-label="选择需要转换的图片" />
+      <span class="upload-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B8D2F0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+      <strong>选择图片或拖拽到这里</strong><small>支持高分辨率输入 · 建议使用清晰原图</small>
+    </label>
+    <div class="source" id="source"><img id="thumb" class="thumb" alt="已导入图片的缩略图"/><div class="filemeta"><div class="filename" id="filename"></div><div class="resolution" id="resolution"></div></div></div>
+  </section>
+  <section class="section glb-section" id="glbSection" hidden>
+    <div class="heading"><h2>01 / 导入三维模型</h2><span class="hint">GLB · glTF 2.0</span></div>
+    <label class="drop model-drop" id="glbDrop" tabindex="0">
+      <input id="glbFile" type="file" accept=".glb,model/gltf-binary" aria-label="选择 GLB 三维模型" />
+      <span class="upload-icon model-icon" aria-hidden="true">⬡</span>
+      <strong>选择 GLB 模型或拖拽到这里</strong><small>V2.5.1 · 最高 1,500,000 三角面 · 支持贴图</small>
+    </label>
+    <div class="source" id="glbSource"><div class="model-source-icon">GLB</div><div class="filemeta"><div class="filename" id="glbFilename"></div><div class="resolution" id="glbResolution"></div></div></div>
+    <div class="small-note">GLB 三种模式均允许最高 150 万三角面。实体填充需要封闭网格，复杂模型可能耗时较久或触及内存保护限制。</div>
+  </section>
+  <div class="divider"></div>
+  <section class="section">
+    <div class="heading"><h2>02 / 粒子数量</h2><span class="hint">可输入精确数量</span></div>
+    <div class="count-row"><span class="hint">目标生成数量</span><input id="count" class="count" type="number" min="1000" max="2000000" step="1000" value="50000" aria-label="目标粒子数量" /></div>
+    <div><input id="slider" class="range" type="range" min="0" max="1000" step="1" aria-label="调整粒子数量" /><div class="rangeticks"><span>1 千</span><span>2 百万</span></div></div>
+    <div class="presets"><button class="preset" data-n="10000">1 万</button><button class="preset active" data-n="50000">5 万</button><button class="preset" data-n="200000">20 万</button><button class="preset" data-n="1000000">100 万</button></div>
+    <div class="label-note">粒子越多，图像细节越完整，文件也越大。</div>
+  </section>
+  <div class="divider"></div>
+  <section class="section image-settings" id="imageSettings">
+    <div class="heading"><h2>03 / 图片点云形态</h2><span class="hint">模拟深度可调</span></div>
+    <div class="modes"><button type="button" class="mode active image-mode" data-mode="flat" ><strong>平面彩色点云</strong><span>精准还原图像色彩与比例</span></button><button type="button" class="mode image-mode" data-mode="relief" ><strong>亮度浮雕点云</strong><span>按明暗生成可控 Z 高度</span></button><button type="button" class="mode image-mode" data-mode="thick"><strong>彩色厚层</strong><span>让图片区域有前后厚度（模拟）</span></button></div>
+    <div class="inline-line" id="depthRow" style="display:none"><label for="depth">深度 / 厚度 <span id="depthValue" class="label-note">35%</span></label><input class="smallrange" type="range" min="0" max="100" value="35" id="depth" /></div>
+  </section>
+  <section class="section model-settings" id="glbSettings" hidden>
+    <div class="heading"><h2>03 / 三维点云模式</h2><span class="hint">真实 3D 坐标</span></div>
+    <div class="modes model-modes">
+      <button class="mode glb-mode active" data-glbmode="surface"><strong>表面点云</strong><span>保留原始模型的立体轮廓</span></button>
+      <button class="mode glb-mode" data-glbmode="solid"><strong>实体填充</strong><span>封闭网格内部也生成粒子</span></button>
+      <button class="mode glb-mode" data-glbmode="shell"><strong>厚层点云</strong><span>适合非封闭模型的厚度模拟</span></button>
+    </div>
+    <div id="shellRow" class="inline-line model-extra" hidden><label for="shellThickness">厚层厚度 <span class="label-note" id="shellValue">20%</span></label><input id="shellThickness" class="smallrange" type="range" min="1" max="100" value="20" /></div>
+    <div class="small-note" id="glbModeNote">按模型每个三角面的实际面积采样，保留模型立体形态与 RGB 颜色。</div>
+  </section>
+  <div class="divider"></div>
+  <section class="section options image-options" id="imageOptions">
+    <div class="heading"><h2>04 / 细节选项</h2></div>
+    <div class="inline-line"><label for="sampling">采样方式</label><select id="sampling"><option value="uniform">均匀网格（推荐）</option><option value="random">随机散点</option></select></div>
+    <label class="toggle"><input id="ignoreAlpha" type="checkbox" checked />忽略 PNG 透明背景</label>
+    <label class="toggle"><input id="ignoreDark" type="checkbox" />忽略近黑色背景</label>
+    <div class="inline-line" id="darkThresholdRow" style="display:none"><label for="darkThreshold">黑色阈值 <span class="label-note" id="darkThresholdValue">12%</span></label><input id="darkThreshold" class="smallrange" type="range" min="1" max="40" value="12"></div>
+    <div class="inline-line"><label for="pointSize">预览粒子大小 <span id="pointSizeValue" class="label-note">2.0</span></label><input class="smallrange" type="range" id="pointSize" min="1" max="5" step="0.5" value="2" /></div>
+  </section>
+  <section class="section model-extra" id="glbOptions" hidden>
+    <div class="heading"><h2>04 / 模型颜色</h2></div>
+    <div class="small-note">支持标准 GLB 内嵌的漫反射贴图（Base Color）、顶点色与材质基础色。实体内部颜色依据射线两端表面颜色插值，不是原模型真实内部材质。</div>
+  </section>
+  <div class="section" id="sharedPreviewSetting" style="display:none"><div class="inline-line"><label for="pointSize">预览粒子大小 <span id="pointSizeValueMirror" class="label-note">2.0</span></label><input class="smallrange" id="pointSizeMirror" type="range" min="1" max="5" step="0.5" value="2" /></div></div>
+  <div class="foot">
+    <button id="generate" class="action" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#172437" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18m-9-9h18"/></svg><span id="generateText">生成点云</span></button>
+    <div class="inline-line export-format-line"><label for="exportFormat">导出格式</label><select id="exportFormat" aria-label="导出文件格式"><option value="ascii">PLY ASCII · 文本格式</option><option value="binary">PLY Binary · 体积小</option><option value="xyz">XYZRGB .xyz · 备用导入</option></select></div>
+    <button id="download" class="secondary" disabled>↓ 下载 ASCII PLY</button>
+    <div class="footnote" id="exportHint">ASCII PLY · XYZ + RGB 8-bit · 可供兼容性测试<br>软件读取仍取决于具体版本与文件路径</div>
+  </div>
+</aside>
+<main class="workspace">
+  <div class="workspace-head"><div><h1>点云预览 <span style="color:#60758c;font-weight:400">/</span> Viewer</h1><p>上传图片或 GLB 模型，生成可调粒子数量的高精度 RGB 点云。</p></div><span class="pill"><span class="dot"></span> V2.5.1 · 1.5M FACES · 2M POINTS</span></div>
+  <div class="stage" id="stage">
+    <canvas id="viewport" aria-label="可通过鼠标旋转和缩放的点云预览"></canvas>
+    <div class="empty" id="empty">
+      <svg viewBox="0 0 180 154" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <g opacity=".85" fill="#84AEDD"><circle cx="23" cy="26" r="2.1"/><circle cx="44" cy="15" r="2.3"/><circle cx="68" cy="25" r="2.5"/><circle cx="91" cy="16" r="2.5"/><circle cx="115" cy="24" r="2.3"/><circle cx="139" cy="18" r="2.1"/><circle cx="158" cy="28" r="2.2"/><circle cx="20" cy="50" r="2.4"/><circle cx="45" cy="43" r="3.1"/><circle cx="68" cy="50" r="3"/><circle cx="90" cy="45" r="3.2"/><circle cx="117" cy="48" r="3"/><circle cx="140" cy="45" r="2.7"/><circle cx="160" cy="50" r="2.2"/><circle cx="23" cy="76" r="2.4"/><circle cx="45" cy="69" r="3.5"/><circle cx="66" cy="75" r="3.8"/><circle cx="91" cy="70" r="4"/><circle cx="115" cy="74" r="3.5"/><circle cx="138" cy="69" r="3.2"/><circle cx="159" cy="75" r="2.2"/><circle cx="21" cy="100" r="2.1"/><circle cx="43" cy="92" r="2.7"/><circle cx="69" cy="101" r="3.2"/><circle cx="90" cy="95" r="3.8"/><circle cx="115" cy="100" r="3.1"/><circle cx="139" cy="94" r="2.8"/><circle cx="161" cy="101" r="2.4"/><circle cx="25" cy="126" r="2.1"/><circle cx="44" cy="117" r="2.2"/><circle cx="70" cy="124" r="2.5"/><circle cx="92" cy="119" r="3"/><circle cx="117" cy="126" r="2.4"/><circle cx="139" cy="119" r="2"/><circle cx="157" cy="127" r="2.2"/></g><path d="M10 137 88 146l83-10" stroke="#6389AF" stroke-opacity=".35"/>
+      </svg>
+      <strong>等待文件输入</strong><span>左侧导入图片或 GLB 三维模型，生成彩色点云</span>
+    </div>
+    <div class="stage-top"><span class="stagelabel" id="stagelabel">REAL-TIME POINT CLOUD</span><div class="stage-controls"><button id="resetView" title="重置角度和缩放">重置视角</button><button id="frontView" title="回到图像正面">正视图</button></div></div>
+    <div class="stage-bottom"><span class="coordinates" id="coordinates">X · Y · Z / RGB</span><span class="usage">拖拽旋转 · 滚轮缩放</span></div>
+    <div class="loading" id="loading"><span class="spin"></span><span id="loadingText">正在生成彩色点云…</span></div>
+  </div>
+  <div class="bottom"><div class="stat"><div class="statlabel">实际粒子数 · VERTICES</div><div class="statvalue" id="statCount">—</div></div><div class="stat"><div class="statlabel"><span id="statDimensionLabel">原图分辨率 · RESOLUTION</span></div><div class="statvalue" id="statResolution">—</div></div><div class="stat"><div class="statlabel">导出文件大小 · EST. SIZE</div><div class="statvalue" id="statSize">—</div></div></div>
+  <div class="note" id="note">图片模式只能模拟厚度；GLB 模式可直接提取真实的三维模型点云。实体填充需要封闭的三角网格；PLY 保存的是 XYZ + RGB 点，不包含三角面。</div>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{'use strict';
+window.CHROMA_CLOUD_VERSION='2.5.1';window.CHROMA_CLOUD_GLB_FACE_LIMIT=1500000;
+const $=id=>document.getElementById(id);
+const els={exportFormat:$('exportFormat'),exportHint:$('exportHint'),file:$('file'),drop:$('drop'),source:$('source'),thumb:$('thumb'),filename:$('filename'),resolution:$('resolution'),slider:$('slider'),count:$('count'),generate:$('generate'),generateText:$('generateText'),download:$('download'),sampling:$('sampling'),alpha:$('ignoreAlpha'),depth:$('depth'),depthRow:$('depthRow'),depthValue:$('depthValue'),size:$('pointSize'),sizeValue:$('pointSizeValue'),empty:$('empty'),canvas:$('viewport'),stage:$('stage'),loading:$('loading'),loadingText:$('loadingText'),statCount:$('statCount'),statResolution:$('statResolution'),statSize:$('statSize'),stagelabel:$('stagelabel'),coordinates:$('coordinates'),note:$('note'),toast:$('toast'),imageTab:$('imageTab'),glbTab:$('glbTab'),imageSection:$('imageSection'),glbSection:$('glbSection'),imageSettings:$('imageSettings'),glbSettings:$('glbSettings'),imageOptions:$('imageOptions'),glbOptions:$('glbOptions'),glbFile:$('glbFile'),glbDrop:$('glbDrop'),glbSource:$('glbSource'),glbFilename:$('glbFilename'),glbResolution:$('glbResolution'),glbModeNote:$('glbModeNote'),shell:$('shellThickness'),shellValue:$('shellValue'),shellRow:$('shellRow'),sharedPreviewSetting:$('sharedPreviewSetting'),pointSizeMirror:$('pointSizeMirror'),pointSizeValueMirror:$('pointSizeValueMirror'),ignoreDark:$('ignoreDark'),darkThreshold:$('darkThreshold'),darkThresholdRow:$('darkThresholdRow'),darkThresholdValue:$('darkThresholdValue'),statDimensionLabel:$('statDimensionLabel')};
+let fileName='', sourceType='image',glbData=null,glbFileName='',imageFileName='',glbMode='surface',originalWidth=0, originalHeight=0, sampledWidth=0,sampledHeight=0,pixels=null,points=null,mode='flat',target=50000,busy=false,thumbnailURL=null,toastTimer=null,model={rotX:0,rotY:0,zoom:1};
+const MAX_POINTS=2000000, MAX_IMAGE_PIXELS=24000000, MAX_GLB_TRIANGLES=1500000;
+const presetButtons=[...document.querySelectorAll('.preset')],modeButtons=[...document.querySelectorAll('.image-mode')];
+const glbModeButtons=[...document.querySelectorAll('.glb-mode')];
+const fmt=n=>Number(n).toLocaleString('zh-CN');
+function notify(message){els.toast.textContent=message;els.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>els.toast.classList.remove('show'),3200)}
+function setCount(n){n=Math.max(1000,Math.min(MAX_POINTS,Math.round(Number(n)||1000)));if(n!==target)markDirty();target=n;els.count.value=n;let t=Math.log(n/1000)/Math.log(MAX_POINTS/1000);els.slider.value=Math.round(t*1000);els.slider.style.setProperty('--progress', (t*100).toFixed(1)+'%');presetButtons.forEach(b=>b.classList.toggle('active',Number(b.dataset.n)===n));markDirty()}
+function markDirty(){if(points){els.download.disabled=true;els.generateText.textContent='重新生成点云';els.stagelabel.textContent='预览为上次生成结果 · 参数已变化';} }
+setCount(50000);
+els.slider.addEventListener('input',()=>{let n=1000*Math.pow(MAX_POINTS/1000,Number(els.slider.value)/1000);n=Math.round(n/1000)*1000;setCount(n)});
+els.count.addEventListener('change',()=>setCount(els.count.value));
+presetButtons.forEach(b=>b.addEventListener('click',()=>setCount(Number(b.dataset.n))));
+modeButtons.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;modeButtons.forEach(x=>x.classList.toggle('active',x===b));els.depthRow.style.display=(mode==='relief'||mode==='thick')?'flex':'none';markDirty()}));
+els.ignoreDark.addEventListener('change',()=>{els.darkThresholdRow.style.display=els.ignoreDark.checked?'flex':'none';markDirty()});els.darkThreshold.addEventListener('input',()=>{els.darkThresholdValue.textContent=els.darkThreshold.value+'%';markDirty()});
+els.depth.addEventListener('input',()=>{els.depthValue.textContent=els.depth.value+'%';markDirty()});els.sampling.addEventListener('change',markDirty);els.alpha.addEventListener('change',markDirty);
+els.size.addEventListener('input',()=>{els.sizeValue.textContent=Number(els.size.value).toFixed(1);els.pointSizeMirror.value=els.size.value;els.pointSizeValueMirror.textContent=Number(els.size.value).toFixed(1);renderer.draw()});els.pointSizeMirror.addEventListener('input',()=>{els.size.value=els.pointSizeMirror.value;els.sizeValue.textContent=Number(els.size.value).toFixed(1);els.pointSizeValueMirror.textContent=Number(els.size.value).toFixed(1);renderer.draw()});
+function syncSource(){const isGLB=sourceType==='glb';els.imageTab.classList.toggle('active',!isGLB);els.glbTab.classList.toggle('active',isGLB);els.imageTab.setAttribute('aria-selected',String(!isGLB));els.glbTab.setAttribute('aria-selected',String(isGLB));
+  els.imageSection.hidden=isGLB;els.glbSection.hidden=!isGLB;els.imageSettings.hidden=isGLB;els.glbSettings.hidden=!isGLB;els.imageOptions.hidden=isGLB;els.glbOptions.hidden=!isGLB;els.sharedPreviewSetting.style.display=isGLB?'flex':'none';
+  els.generate.disabled=isGLB?!glbData:!pixels;els.generateText.textContent='生成点云';els.download.disabled=true;points=null;renderer.clearData();els.empty.style.display='flex';els.statCount.textContent='—';els.statSize.textContent='—';els.statDimensionLabel.textContent=isGLB?'模型网格 · MESHES':'原图分辨率 · RESOLUTION';els.statResolution.textContent=isGLB?(glbData?fmt(glbData.triangleCount)+' triangles':'—'):(originalWidth?fmt(originalWidth)+' × '+fmt(originalHeight):'—');els.stagelabel.textContent=isGLB?'3D MODEL POINT CLOUD':'IMAGE POINT CLOUD';els.note.textContent=isGLB?'GLB 表面模式保留原模型三维空间；封闭网格可尝试实体内部填充。内部颜色由模型表面颜色插值得到。':'图片不包含真实物体深度，厚层/浮雕仅是模拟效果。如需立体真实形态，请使用 GLB 模型。';model={rotX:isGLB?-.18:0,rotY:isGLB?.45:0,zoom:1};renderer.draw();
+}
+els.imageTab.addEventListener('click',()=>{if(sourceType!=='image'){sourceType='image';syncSource()}});els.glbTab.addEventListener('click',()=>{if(sourceType!=='glb'){sourceType='glb';syncSource()}});
+glbModeButtons.forEach(b=>b.addEventListener('click',()=>{glbMode=b.dataset.glbmode;glbModeButtons.forEach(x=>x.classList.toggle('active',x===b));els.shellRow.hidden=glbMode!=='shell';els.glbModeNote.textContent=glbMode==='solid'?'封闭网格内部填充，可处理最高 150 万面；复杂模型需更多计算时间。':glbMode==='shell'?'沿模型表面法线添加双向厚度，可用于未封闭模型；并不等同于真实内部填充。':'按三角面面积采样，保持原模型的立体形状与纹理颜色。';markDirty()}));
+els.shell.addEventListener('input',()=>{els.shellValue.textContent=els.shell.value+'%';markDirty()});
+function prevent(e){e.preventDefault();e.stopPropagation()}
+['dragenter','dragover'].forEach(t=>els.drop.addEventListener(t,e=>{prevent(e);els.drop.classList.add('dragover')}));
+['dragleave','drop'].forEach(t=>els.drop.addEventListener(t,e=>{prevent(e);els.drop.classList.remove('dragover')}));
+els.drop.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)loadFile(f)});
+els.file.addEventListener('change',e=>{const f=e.target.files?.[0];if(f)loadFile(f);e.target.value=''});
+['dragenter','dragover'].forEach(t=>els.glbDrop.addEventListener(t,e=>{prevent(e);els.glbDrop.classList.add('dragover')}));
+['dragleave','drop'].forEach(t=>els.glbDrop.addEventListener(t,e=>{prevent(e);els.glbDrop.classList.remove('dragover')}));
+els.glbDrop.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f)loadGlb(f)});
+els.glbFile.addEventListener('change',e=>{const f=e.target.files?.[0];if(f)loadGlb(f);e.target.value=''});
+let glbLoadCounter=0;
+async function loadGlb(file){if(!/\.glb$/i.test(file.name)){notify('请选择 .glb 格式的三维模型');return}const id=++glbLoadCounter;glbData=null;glbFileName='';els.generate.disabled=true;els.download.disabled=true;points=null;renderer.clearData();els.empty.style.display='flex';els.loading.classList.add('visible');els.loadingText.textContent='正在解析三维网格及贴图…';await sleep();try{let data=await glbEngine.decodeGLB(file);if(id!==glbLoadCounter)return;glbData=data;glbFileName=file.name;els.glbSource.style.display='flex';els.glbFilename.textContent=file.name;els.glbResolution.textContent=`${fmt(data.triangleCount)} 三角面 · ${fmt(data.meshCount)} 网格实例 · ${data.textureCount} 贴图`;
+ els.statResolution.textContent=fmt(data.triangleCount)+' triangles';els.generate.disabled=false;els.download.disabled=true;els.generateText.textContent='生成 3D 点云';points=null;renderer.clearData();els.empty.style.display='flex';els.statCount.textContent='—';els.statSize.textContent='—';els.stagelabel.textContent='GLB READY · CHOOSE A MODE';els.note.textContent=`已读取 ${fmt(data.triangleCount)} 个三角面，${data.textureCount} 张内嵌贴图。表面模式支持开放网格；实体填充需要封闭网格，不保证任意重叠或破洞模型都有效。`;notify(`模型读取成功 · ${fmt(data.triangleCount)} 个三角面`)}catch(err){notify(err?.message||'GLB 模型解析失败');els.note.textContent='导入失败：'+(err?.message||'未知错误')}finally{if(id===glbLoadCounter)els.loading.classList.remove('visible')}}
+
+let imageLoadCounter=0;
+async function loadFile(file){if(!file.type.startsWith('image/')){notify('请选择 PNG、JPG、WebP 等图片文件');return}const loadId=++imageLoadCounter;els.loading.classList.add('visible');els.loadingText.textContent='正在读取图片…';try{
+  let url=URL.createObjectURL(file),img=new Image();img.decoding='async';img.src=url;try{await img.decode()}catch(err){URL.revokeObjectURL(url);throw new Error('无法解码图片，请使用 PNG、JPG 或 WebP')}
+  if(loadId!==imageLoadCounter){URL.revokeObjectURL(url);return} const iw=img.naturalWidth,ih=img.naturalHeight;if(!iw||!ih)throw new Error('图片大小无效');
+  let scale=Math.min(1,Math.sqrt(MAX_IMAGE_PIXELS/(iw*ih)));const w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
+  const off=document.createElement('canvas');off.width=w;off.height=h;const ctx=off.getContext('2d',{willReadFrequently:true,alpha:true});if(!ctx)throw new Error('浏览器不支持图片解码');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(img,0,0,w,h);
+  const imageData=ctx.getImageData(0,0,w,h);pixels=imageData.data;originalWidth=iw;originalHeight=ih;sampledWidth=w;sampledHeight=h;fileName=file.name;imageFileName=file.name;
+  if(thumbnailURL)URL.revokeObjectURL(thumbnailURL);thumbnailURL=url;els.thumb.src=url;els.source.style.display='flex';els.filename.textContent=file.name;els.resolution.textContent=`${fmt(iw)} × ${fmt(ih)} px · ${(file.size/1048576).toFixed(1)} MB`;
+  els.statResolution.textContent=fmt(iw)+' × '+fmt(ih);els.generate.disabled=false;els.generateText.textContent='生成点云';els.download.disabled=true;points=null;renderer.clearData();els.empty.style.display='flex';els.statCount.textContent='—';els.statSize.textContent='—';els.stagelabel.textContent='REAL-TIME POINT CLOUD';
+  if(scale<1){notify('图像超过 2400 万像素，已使用高质量缩放副本采样（原图不受影响）');els.note.textContent=`已使用 ${fmt(w)} × ${fmt(h)} px 采样副本，以避免浏览器内存不足。PLY 色彩来自采样图像；平面模式不包含真实 3D 深度。`}
+  else els.note.textContent='说明：导出的 PLY 是带 RGB 色彩的点云文件，不是三角网格。平面模式 Z = 0；浮雕模式的深度由图像明暗估计，并非单张图像的真实 3D 深度。';
+  renderer.draw();
+}catch(err){notify(err?.message||'图片加载失败，请换一张图片重试')}finally{if(loadId===imageLoadCounter)els.loading.classList.remove('visible')}}
+function isValid(x,y,transparent){let px=Math.min(sampledWidth-1,Math.max(0,Math.floor(x))),py=Math.min(sampledHeight-1,Math.max(0,Math.floor(y)));const i=(py*sampledWidth+px)*4;if(transparent&&pixels[i+3]<8)return false;if(els.ignoreDark.checked){const cutoff=Number(els.darkThreshold.value)/100*255;if(Math.max(pixels[i],pixels[i+1],pixels[i+2])<cutoff)return false}return true}
+function validFraction(){if(!els.alpha.checked&&!els.ignoreDark.checked)return 1;let sum=0,total=0,rows=120,cols=120;for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){total++;if(isValid((x+.5)*sampledWidth/cols,(y+.5)*sampledHeight/rows,true))sum++}}return sum/total}
+function gridVisit(candidates,callback){const aspect=sampledWidth/sampledHeight;let rows=Math.max(1,Math.round(Math.sqrt(candidates/aspect)));for(let r=0;r<rows;r++){let c0=Math.floor(r*candidates/rows),c1=Math.floor((r+1)*candidates/rows),cols=c1-c0;for(let c=0;c<cols;c++)callback((c+.5)*sampledWidth/cols,(r+.5)*sampledHeight/rows)}}
+function createPoints(n){if(!pixels)throw new Error('请先导入图片');let fraction=validFraction();if(fraction<=0)throw new Error('没有可采样的非透明像素，可关闭“忽略透明背景”');const transparent=els.alpha.checked,random=els.sampling.value==='random',maxCandidates=9000000;
+  const wanted=Math.min(MAX_POINTS,n);const positions=new Float32Array(wanted*3);const colors=new Uint8Array(wanted*3);const spanX=2*sampledWidth/Math.max(sampledWidth,sampledHeight),spanY=2*sampledHeight/Math.max(sampledWidth,sampledHeight),depth=Number(els.depth.value)/100;
+  let amount=0;
+  function write(x,y){const px=Math.min(sampledWidth-1,Math.max(0,Math.floor(x))),py=Math.min(sampledHeight-1,Math.max(0,Math.floor(y))),index=(py*sampledWidth+px)*4;const r=pixels[index],g=pixels[index+1],b=pixels[index+2];let i=amount*3;positions[i]=(x/sampledWidth-.5)*spanX;positions[i+1]=(.5-y/sampledHeight)*spanY;positions[i+2]=mode==='relief'?((.2126*r+.7152*g+.0722*b)/255-.5)*depth*1.35:mode==='thick'?(Math.random()-.5)*depth*2.2+((.2126*r+.7152*g+.0722*b)/255-.5)*depth*.3:0;colors[i]=r;colors[i+1]=g;colors[i+2]=b;amount++}
+  if(random){let trials=0,maxTrials=Math.min(100000000,Math.max(wanted*2,Math.ceil(wanted/Math.max(fraction,.000001)*3)));while(amount<wanted&&trials<maxTrials){const x=Math.random()*sampledWidth,y=Math.random()*sampledHeight;trials++;if(isValid(x,y,transparent))write(x,y)}if(amount<wanted){let validIndexes=[];for(let y=0;y<sampledHeight;y++)for(let x=0;x<sampledWidth;x++)if(isValid(x+.5,y+.5,transparent))validIndexes.push(y*sampledWidth+x);if(!validIndexes.length)throw new Error('没有可采样的像素');while(amount<wanted){let p=validIndexes[Math.floor(Math.random()*validIndexes.length)];write(p%sampledWidth+Math.random(),Math.floor(p/sampledWidth)+Math.random())}}}
+  else if((!transparent&&!els.ignoreDark.checked)||fraction>.99999){gridVisit(wanted,write)}
+  else{
+    let candidates=Math.max(wanted,Math.ceil(wanted/fraction*1.035)),eligible=0;
+    for(let attempt=0;attempt<4;attempt++){eligible=0;candidates=Math.min(maxCandidates,candidates);gridVisit(candidates,(x,y)=>{if(isValid(x,y,els.alpha.checked))eligible++});if(eligible>=wanted||candidates===maxCandidates)break;candidates=Math.min(maxCandidates,Math.ceil(candidates*wanted/Math.max(1,eligible)*1.04))}
+    if(eligible<wanted){ // If a very sparse mask prevents enough stratified hits, sample source pixels directly.
+      let validIndexes=[];for(let y=0;y<sampledHeight;y++)for(let x=0;x<sampledWidth;x++)if(isValid(x+.5,y+.5,els.alpha.checked))validIndexes.push(y*sampledWidth+x);if(!validIndexes.length)throw new Error('没有可采样的像素');for(let i=0;i<wanted;i++){let p=validIndexes[Math.floor(i*validIndexes.length/wanted)];write(p%sampledWidth+.5,Math.floor(p/sampledWidth)+.5)}
+    }else{let seen=0;gridVisit(candidates,(x,y)=>{if(!isValid(x,y,els.alpha.checked))return; if(Math.floor((seen+1)*wanted/eligible)>Math.floor(seen*wanted/eligible))write(x,y);seen++})}
+  }
+  return {count:amount,positions:positions.subarray(0,amount*3),colors:colors.subarray(0,amount*3),spanX,spanY};
+}
+// GLB 2.0 parser and RGB point sampler. No CDN or server; source and textures stay in this browser.
+const glbEngine=(()=>{
+  const idMatrix=()=>[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1];
+  function multiply(a,b){const out=new Array(16).fill(0);for(let col=0;col<4;col++)for(let row=0;row<4;row++)for(let k=0;k<4;k++)out[col*4+row]+=a[k*4+row]*b[col*4+k];return out}
+  function localMatrix(node){if(node.matrix)return node.matrix;let [x,y,z,w]=node.rotation||[0,0,0,1],[sx,sy,sz]=node.scale||[1,1,1],[tx,ty,tz]=node.translation||[0,0,0];let xx=x*x*2,yy=y*y*2,zz=z*z*2,xy=x*y*2,xz=x*z*2,yz=y*z*2,wx=w*x*2,wy=w*y*2,wz=w*z*2;return [(1-yy-zz)*sx,(xy+wz)*sx,(xz-wy)*sx,0,(xy-wz)*sy,(1-xx-zz)*sy,(yz+wx)*sy,0,(xz+wy)*sz,(yz-wx)*sz,(1-xx-yy)*sz,0,tx,ty,tz,1]}
+  function transform(m,v){return [m[0]*v[0]+m[4]*v[1]+m[8]*v[2]+m[12],m[1]*v[0]+m[5]*v[1]+m[9]*v[2]+m[13],m[2]*v[0]+m[6]*v[1]+m[10]*v[2]+m[14]]}
+  const bytes={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4},components={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT2:4,MAT3:9,MAT4:16};
+  async function decodeGLB(file){
+    if(!/\.glb$/i.test(file.name))throw new Error('当前支持单文件 .glb（不需要额外 .bin 或图片）');
+    if(file.size>220*1048576)throw new Error('模型超过 220 MB；请先在 Blender 减面并压缩贴图');
+    const raw=await file.arrayBuffer(),h=new DataView(raw);
+    if(raw.byteLength<20||h.getUint32(0,true)!==0x46546c67||h.getUint32(4,true)!==2)throw new Error('不是有效的 glTF 2.0 / GLB 文件');
+    const declared=h.getUint32(8,true);if(declared>raw.byteLength)throw new Error('GLB 长度信息损坏');
+    let json=null,bin=null,at=12;while(at+8<=declared){const n=h.getUint32(at,true),type=h.getUint32(at+4,true);at+=8;if(at+n>declared)throw new Error('GLB 数据块已损坏');if(type===0x4e4f534a)json=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,at,n)).trim());else if(type===0x004e4942)bin=new Uint8Array(raw,at,n);at+=n}
+    if(!json||!bin)throw new Error('GLB 缺少 JSON 或内嵌二进制网格');
+    if((json.extensionsRequired||[]).some(e=>/draco|meshopt|texture_basisu/i.test(e)))throw new Error('此 GLB 使用 Draco / Meshopt / KTX 压缩；请在 Blender 重新导出标准 glTF Binary (.glb)');
+    const buffers=[bin],views=json.bufferViews||[],accessors=json.accessors||[],images=json.images||[];
+    function accessor(index){const a=accessors[index];if(!a||a.bufferView==null||a.sparse)throw new Error('暂不支持缺失 bufferView 或稀疏 accessor 的模型');const v=views[a.bufferView];if(!v||v.buffer!==0)throw new Error('GLB 网格引用了外部缓冲区');const size=bytes[a.componentType],dim=components[a.type];if(!size||!dim)throw new Error('模型数据的 accessor 格式不受支持');const stride=v.byteStride||size*dim,offset=(v.byteOffset||0)+(a.byteOffset||0),d=new DataView(buffers[0].buffer,buffers[0].byteOffset,buffers[0].byteLength);
+      if(offset+(a.count-1)*stride+dim*size>buffers[0].byteLength)throw new Error('模型 accessor 越界');
+      return {count:a.count,dim,get(i){let o=offset+i*stride,out=new Array(dim);for(let j=0;j<dim;j++){let p=o+j*size,x;switch(a.componentType){case 5120:x=d.getInt8(p);break;case 5121:x=d.getUint8(p);break;case 5122:x=d.getInt16(p,true);break;case 5123:x=d.getUint16(p,true);break;case 5125:x=d.getUint32(p,true);break;default:x=d.getFloat32(p,true)}if(a.normalized){if(a.componentType===5120)x=Math.max(-1,x/127);else if(a.componentType===5121)x/=255;else if(a.componentType===5122)x=Math.max(-1,x/32767);else if(a.componentType===5123)x/=65535;else if(a.componentType===5125)x/=4294967295}out[j]=x}return out}};
+    }
+    async function imagePixels(index){const im=images[index];if(!im)return null;let src;
+      if(im.bufferView!=null){const bv=views[im.bufferView];if(bv.buffer!==0)throw new Error('贴图使用了外部文件');src=new Blob([buffers[0].subarray(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength)],{type:im.mimeType||'image/png'})}
+      else if(im.uri?.startsWith('data:')){const str=im.uri,comma=str.indexOf(','),meta=str.slice(0,comma),payload=str.slice(comma+1);if(meta.includes(';base64')){const b=atob(payload),arr=new Uint8Array(b.length);for(let i=0;i<b.length;i++)arr[i]=b.charCodeAt(i);src=new Blob([arr],{type:meta.slice(5).split(';')[0]})}else src=new Blob([decodeURIComponent(payload)],{type:meta.slice(5).split(';')[0]})}
+      else throw new Error('贴图引用外部文件；请将贴图嵌入 GLB 后重新导出');
+      const url=URL.createObjectURL(src),img=new Image();try{img.src=url;await img.decode();const scale=Math.min(1,Math.sqrt(10000000/(img.naturalWidth*img.naturalHeight))),w=Math.max(1,Math.round(img.naturalWidth*scale)),ht=Math.max(1,Math.round(img.naturalHeight*scale));const canvas=document.createElement('canvas');canvas.width=w;canvas.height=ht;const c=canvas.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0,w,ht);return {width:w,height:ht,pixels:c.getImageData(0,0,w,ht).data}}
+      finally{URL.revokeObjectURL(url)}
+    }
+    const textureCache=new Map();async function getTexture(i){if(i==null)return null;if(textureCache.has(i))return textureCache.get(i);const t=json.textures?.[i];if(!t)return null;if(t.extensions?.KHR_texture_basisu)throw new Error('KTX2 贴图不支持；请转为内嵌 PNG/JPG 贴图');const tex=await imagePixels(t.source),sampler=json.samplers?.[t.sampler]||{};if(tex){tex.wrapS=sampler.wrapS||10497;tex.wrapT=sampler.wrapT||10497}textureCache.set(i,tex);return tex}
+    let materialDefs=[];for(const m of json.materials||[]){const p=m.pbrMetallicRoughness||{},info=p.baseColorTexture;materialDefs.push({factor:p.baseColorFactor||[1,1,1,1],texture:info?await getTexture(info.index):null,texCoord:info?.texCoord||0,transform:info?.extensions?.KHR_texture_transform||null,alphaMode:m.alphaMode||'OPAQUE',cutoff:m.alphaCutoff??.5})}
+    const faces=[],boundMin=[Infinity,Infinity,Infinity],boundMax=[-Infinity,-Infinity,-Infinity],meshes=json.meshes||[];let rejected=0,nodeInstance=0;
+    function addMesh(meshId,matrix){const mesh=meshes[meshId];if(!mesh)return;const instanceId=nodeInstance++;for(const p of mesh.primitives||[]){if(p.extensions?.KHR_draco_mesh_compression)throw new Error('模型使用 Draco 压缩，请重新导出未压缩的 GLB');if(![undefined,4,5,6].includes(p.mode))continue;
+      const a=p.attributes||{};if(a.POSITION==null)continue;const pos=accessor(a.POSITION),material=materialDefs[p.material]||{factor:[1,1,1,1],texture:null,alphaMode:'OPAQUE',cutoff:.5},uvChannel=material.transform?.texCoord??material.texCoord??0,uvIndex=a['TEXCOORD_'+uvChannel],uv=uvIndex!=null?accessor(uvIndex):null,color=a.COLOR_0!=null?accessor(a.COLOR_0):null,idx=p.indices!=null?accessor(p.indices):null;
+      if(material.texture&&!uv)throw new Error('有贴图材质缺少 TEXCOORD_0，无法正确保留模型颜色');
+      const getIndex=i=>idx?idx.get(i)[0]:i,count=idx?idx.count:pos.count,triangleCount=p.mode===5||p.mode===6?count-2:Math.floor(count/3);
+      if(faces.length+triangleCount>MAX_GLB_TRIANGLES)throw new Error(`模型超过 ${MAX_GLB_TRIANGLES.toLocaleString('zh-CN')} 个三角面（150 万面上限）。请减少面数或拆分模型`);
+      for(let i=0;i<triangleCount;i++){let ia,ib,ic;if(p.mode===5){ia=getIndex(i);ib=getIndex(i+1);ic=getIndex(i+2);if(i%2){const tmp=ia;ia=ib;ib=tmp}}else if(p.mode===6){ia=getIndex(0);ib=getIndex(i+1);ic=getIndex(i+2)}else{ia=getIndex(i*3);ib=getIndex(i*3+1);ic=getIndex(i*3+2)}
+        if(ia>=pos.count||ib>=pos.count||ic>=pos.count)continue;const v0=transform(matrix,pos.get(ia)),v1=transform(matrix,pos.get(ib)),v2=transform(matrix,pos.get(ic));const ux=v1[0]-v0[0],uy=v1[1]-v0[1],uz=v1[2]-v0[2],vx=v2[0]-v0[0],vy=v2[1]-v0[1],vz=v2[2]-v0[2];const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,area=Math.hypot(nx,ny,nz)*.5;if(!Number.isFinite(area)||area<1e-14){rejected++;continue}
+        const f={v0,v1,v2,area,normal:[nx/(2*area),ny/(2*area),nz/(2*area)],mat:material,meshId:instanceId,uvs:uv?[uv.get(ia),uv.get(ib),uv.get(ic)]:null,cols:color?[color.get(ia),color.get(ib),color.get(ic)]:null};faces.push(f);
+        for(const v of [v0,v1,v2])for(let j=0;j<3;j++){boundMin[j]=Math.min(boundMin[j],v[j]);boundMax[j]=Math.max(boundMax[j],v[j])}
+        if(faces.length>MAX_GLB_TRIANGLES)throw new Error('模型超过 150 万三角面，请先在 Blender 适度减面再导入');
+      }
+    }}
+    const nodes=json.nodes||[],scene=json.scenes?.[json.scene||0];let traversed=0;
+    function visit(i,parent,depth){if(depth>80)throw new Error('模型节点层级异常');const n=nodes[i];if(!n)return;const mat=multiply(parent,localMatrix(n));if(n.mesh!=null)addMesh(n.mesh,mat);traversed++;for(const child of n.children||[])visit(child,mat,depth+1)}
+    if(scene){for(const i of scene.nodes||[])visit(i,idMatrix(),0)}else if(nodes.length){const children=new Set(nodes.flatMap(n=>n.children||[]));for(let i=0;i<nodes.length;i++)if(!children.has(i))visit(i,idMatrix(),0)}else for(let i=0;i<meshes.length;i++)addMesh(i,idMatrix());
+    if(!faces.length)throw new Error('模型中没有可用三角网格（可能仅含动画、点或线）');
+    const dims=boundMax.map((x,i)=>x-boundMin[i]),max=Math.max(...dims);if(!max)throw new Error('模型尺寸为零，无法采样');const scale=2/max,center=boundMin.map((x,i)=>(x+boundMax[i])/2);
+    let areaSum=0;const areas=new Float64Array(faces.length);
+    for(let i=0;i<faces.length;i++){const f=faces[i];for(const v of [f.v0,f.v1,f.v2])for(let j=0;j<3;j++)v[j]=(v[j]-center[j])*scale;f.area*=scale*scale;areaSum+=f.area;areas[i]=areaSum}
+    const min=boundMin.map((x,j)=>(x-center[j])*scale),maxB=boundMax.map((x,j)=>(x-center[j])*scale);
+    return {faces,areas,areaSum,meshCount:nodeInstance,triangleCount:faces.length,rejected,textureCount:textureCache.size,boundMin:min,boundMax:maxB,dims:dims.map(d=>d*scale),fileName:file.name};
+  }
+  function clamp8(v){return Math.max(0,Math.min(255,Math.round(v*255)))}
+  function wrap(u,type){if(type===33071)return Math.max(0,Math.min(.999999999,u));if(type===33648){let t=((u%2)+2)%2;return t>1?2-t:t===1?.999999999:t}return ((u%1)+1)%1}
+  function colorSample(f,a,b){const mat=f.mat,uvs=f.uvs,cs=f.cols,fac=mat.factor;let r=fac[0],g=fac[1],blue=fac[2],alpha=fac[3]??1;
+    if(cs){let x=cs[0],y=cs[1],z=cs[2],d=x.length>=4?3:-1;r*=x[0]*a+y[0]*b+z[0]*(1-a-b);g*=x[1]*a+y[1]*b+z[1]*(1-a-b);blue*=x[2]*a+y[2]*b+z[2]*(1-a-b);if(d>=0)alpha*=x[3]*a+y[3]*b+z[3]*(1-a-b)}
+    if(mat.texture&&uvs){const t=mat.texture,uv0=uvs[0],uv1=uvs[1],uv2=uvs[2];let u=uv0[0]*a+uv1[0]*b+uv2[0]*(1-a-b),v=uv0[1]*a+uv1[1]*b+uv2[1]*(1-a-b);if(mat.transform){const {offset=[0,0],scale=[1,1],rotation=0}=mat.transform,uu=u*scale[0],vv=v*scale[1];u=uu*Math.cos(rotation)-vv*Math.sin(rotation)+offset[0];v=uu*Math.sin(rotation)+vv*Math.cos(rotation)+offset[1]}
+      const px=Math.min(t.width-1,Math.floor(wrap(u,t.wrapS)*t.width)),py=Math.min(t.height-1,Math.floor(wrap(v,t.wrapT)*t.height)),j=(py*t.width+px)*4;r*=t.pixels[j]/255;g*=t.pixels[j+1]/255;blue*=t.pixels[j+2]/255;alpha*=t.pixels[j+3]/255}
+    if(mat.alphaMode==='MASK'&&alpha<mat.cutoff)return null;if(mat.alphaMode==='BLEND'&&alpha<.015)return null;
+    return [clamp8(r),clamp8(g),clamp8(blue)];
+  }
+  function facePoint(f,a,b){const c=1-a-b;return [f.v0[0]*a+f.v1[0]*b+f.v2[0]*c,f.v0[1]*a+f.v1[1]*b+f.v2[1]*c,f.v0[2]*a+f.v1[2]*b+f.v2[2]*c]}
+  function pickCDF(cdf,v){let lo=0,hi=cdf.length-1;while(lo<hi){let mid=(lo+hi)>>>1;if(cdf[mid]<v)lo=mid+1;else hi=mid}return lo}
+  function rayHits(model,y,z,ids){const grouped=new Map(),faces=model.faces;for(const fi of ids){const f=faces[fi],a=f.v0,b=f.v1,c=f.v2;const py=b[1]-a[1],pz=b[2]-a[2],qy=c[1]-a[1],qz=c[2]-a[2],den=py*qz-pz*qy;if(Math.abs(den)<1e-12)continue;const dy=y-a[1],dz=z-a[2],B=(dy*qz-dz*qy)/den,C=(py*dz-pz*dy)/den,A=1-B-C;if(A < -1e-8||B < -1e-8||C < -1e-8)continue;
+      const x=A*a[0]+B*b[0]+C*c[0];if(!Number.isFinite(x))continue;let group=grouped.get(f.meshId);if(!group){group=[];grouped.set(f.meshId,group)}group.push({x,fi,A,B})}
+    const intervals=[];let length=0;for(const hitlist of grouped.values()){hitlist.sort((a,b)=>a.x-b.x);const dedup=[];for(const h of hitlist){if(dedup.length&&Math.abs(dedup[dedup.length-1].x-h.x)<1e-6)continue;dedup.push(h)}for(let j=0;j+1<dedup.length;j+=2){const s=dedup[j],e=dedup[j+1],d=e.x-s.x;if(d>1e-6){intervals.push({s,e,d});length+=d}}}
+    return {intervals,length};
+  }
+  // Memory-conscious projected spatial index for ray-cast filling.
+  // A compressed sparse row (CSR) grid avoids millions of JS array entries.
+  async function buildVolumeGrid(model,progress){
+    const faces=model.faces, min=model.boundMin, max=model.boundMax;
+    const dy=max[1]-min[1],dz=max[2]-min[2];
+    if(dy<1e-4||dz<1e-4)throw new Error('该模型在 YZ 方向近乎平面，无法构成可填充实体');
+    const MAX_GRID_REFS=22000000; // At most 88 MB of typed triangle references.
+    const resolutions=[128,96,64,40];
+    let ny,nz,offsets,triangleRefs,totalRefs=0;
+    const pause=()=>new Promise(r=>setTimeout(r,0));
+    for(const R of resolutions){
+      const n=R*R,counts=new Uint32Array(n);
+      const iny=R/dy,inz=R/dz;
+      let refs=0,tooDense=false;
+      progress?.(`构建实体空间索引 · ${R} × ${R}…`);
+      function bounds(f){
+        const a=f.v0,b=f.v1,c=f.v2;
+        let yl=Math.floor((Math.min(a[1],b[1],c[1])-min[1])*iny);
+        let yh=Math.floor((Math.max(a[1],b[1],c[1])-min[1])*iny);
+        let zl=Math.floor((Math.min(a[2],b[2],c[2])-min[2])*inz);
+        let zh=Math.floor((Math.max(a[2],b[2],c[2])-min[2])*inz);
+        return [Math.max(0,Math.min(R-1,yl)),Math.max(0,Math.min(R-1,yh)),Math.max(0,Math.min(R-1,zl)),Math.max(0,Math.min(R-1,zh))];
+      }
+      // Pass 1: count references per cell. Breaking on huge projections avoids OOM.
+      for(let j=0;j<faces.length;j++){
+        const [yl,yh,zl,zh]=bounds(faces[j]);
+        const extra=(yh-yl+1)*(zh-zl+1);
+        if(refs+extra>MAX_GRID_REFS){tooDense=true;break}
+        for(let yi=yl;yi<=yh;yi++)for(let zi=zl;zi<=zh;zi++)counts[yi*R+zi]++;
+        refs+=extra;
+        if(j%14000===13999){
+          progress?.(`分析模型空间 · ${Math.round(j/faces.length*45)}%`);
+          await pause();
+        }
+      }
+      if(tooDense){await pause();continue}
+      offsets=new Uint32Array(n+1);
+      for(let k=0;k<n;k++)offsets[k+1]=offsets[k]+counts[k];
+      triangleRefs=new Uint32Array(refs);
+      const cursors=offsets.slice(0,n);
+      // Pass 2: write tightly-packed triangle indices, one contiguous span per cell.
+      for(let j=0;j<faces.length;j++){
+        const [yl,yh,zl,zh]=bounds(faces[j]);
+        for(let yi=yl;yi<=yh;yi++)for(let zi=zl;zi<=zh;zi++)triangleRefs[cursors[yi*R+zi]++]=j;
+        if(j%14000===13999){
+          progress?.(`建立紧凑空间索引 · ${45+Math.round(j/faces.length*35)}%`);
+          await pause();
+        }
+      }
+      ny=nz=R;totalRefs=refs;
+      break;
+    }
+    if(!triangleRefs)throw new Error('模型网格在多个方向严重重叠，实体索引超出内存预算；可尝试修复重复面、合并物体或使用厚层模式');
+    const entries=[],cdf=[];
+    let volume=0;
+    for(let k=0;k<ny*nz;k++){
+      const from=offsets[k],to=offsets[k+1];
+      if(from===to)continue;
+      const yi=Math.floor(k/nz),zi=k%nz;
+      const y=min[1]+(yi+.5)*dy/ny,z=min[2]+(zi+.5)*dz/nz;
+      const ids=triangleRefs.subarray(from,to);
+      const center=rayHits(model,y,z,ids);
+      if(center.length>1e-7){
+        volume+=center.length;
+        cdf.push(volume);
+        entries.push({ids,yi,zi});
+      }
+      if(k%128===127){
+        progress?.(`分析封闭空间 · ${80+Math.round(k/(ny*nz)*20)}%`);
+        await pause();
+      }
+    }
+    if(!volume||!entries.length)throw new Error('找不到封闭实体内部，请检查模型是否封闭（Watertight），或切换到表面/厚层模式');
+    return {entries,cdf,total:volume,ny,nz,minY:min[1],minZ:min[2],dy,dz,refs:totalRefs};
+  }
+  async function sample(model,count,mode,thickness,progress){const positions=new Float32Array(count*3),colors=new Uint8Array(count*3);const {faces,areas,areaSum}=model;let grid=null;
+    if(mode==='solid'){progress?.('正在分析封闭网格及内部空间…');await new Promise(r=>setTimeout(r,15));grid=await buildVolumeGrid(model,progress)}
+    let i=0,attempts=0;while(i<count){const stop=Math.min(count,i+(mode==='solid'?1200:8000));while(i<stop){let xyz,color;
+        if(mode==='solid'){
+          let found=false;for(let trial=0;trial<12&&!found;trial++){
+            const k=pickCDF(grid.cdf,Math.random()*grid.total),cell=grid.entries[k],y=grid.minY+(cell.yi+Math.random())*grid.dy/grid.ny,z=grid.minZ+(cell.zi+Math.random())*grid.dz/grid.nz;
+            const hit=rayHits(model,y,z,cell.ids);if(!hit.length)continue;let pick=Math.random()*hit.length,segment=hit.intervals[hit.intervals.length-1];for(const x of hit.intervals){pick-=x.d;if(pick<=0){segment=x;break}}
+            const t=Math.random(),s=segment.s,e=segment.e;xyz=[s.x+t*(e.x-s.x),y,z];const ca=colorSample(faces[s.fi],s.A,s.B),cb=colorSample(faces[e.fi],e.A,e.B);if(!ca&&!cb)continue;color=[0,1,2].map(j=>Math.round((ca||cb)[j]*(1-t)+(cb||ca)[j]*t));found=true;
+          }
+          if(!found){attempts++;if(attempts>count*2+50)throw new Error('模型内部采样失败，请检查模型是否为封闭网格');continue}
+        }else{
+          const f=faces[pickCDF(areas,Math.random()*areaSum)];let a=Math.random(),b=Math.random();if(a+b>1){a=1-a;b=1-b}xyz=facePoint(f,a,b);color=colorSample(f,a,b);if(!color){attempts++;if(attempts>count*20)throw new Error('模型材质几乎全部透明，无法采样');continue}
+          if(mode==='shell'){const shift=(Math.random()-.5)*(thickness/100)*1.3;xyz[0]+=f.normal[0]*shift;xyz[1]+=f.normal[1]*shift;xyz[2]+=f.normal[2]*shift}
+        }
+        const j=i*3;positions[j]=xyz[0];positions[j+1]=xyz[1];positions[j+2]=xyz[2];colors[j]=color[0];colors[j+1]=color[1];colors[j+2]=color[2];i++;
+      }
+      if(count>=60000){progress?.(`正在采样彩色粒子… ${Math.round(i/count*100)}%`);await new Promise(r=>setTimeout(r,0))}
+    }
+    return {count,positions,colors,spanX:model.dims[0],spanY:model.dims[1]};
+  }
+  return {decodeGLB,sample};
+})();
+
+const renderer=(()=>{
+  const canvas=els.canvas;let gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:false})||canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false});let program=null,posBuffer=null,colBuffer=null,locations=null,gpuCount=0;
+  if(gl){try{
+    const vert=`attribute vec3 aPosition;attribute vec3 aColor;uniform float uRotX;uniform float uRotY;uniform float uZoom;uniform float uPointSize;uniform float uAspect;varying vec3 vColor;void main(){float cx=cos(uRotX),sx=sin(uRotX),cy=cos(uRotY),sy=sin(uRotY);vec3 q=vec3(aPosition.x*cy+aPosition.z*sy,aPosition.y,-aPosition.x*sy+aPosition.z*cy);q=vec3(q.x,q.y*cx-q.z*sx,q.y*sx+q.z*cx);float dist=max(0.7,2.7-q.z);float s=uZoom*1.68/dist;gl_Position=vec4(q.x*s/uAspect,q.y*s,0.0,1.0);gl_PointSize=uPointSize;vColor=aColor;}`;
+    const frag=`precision mediump float;varying vec3 vColor;void main(){vec2 c=gl_PointCoord-0.5;if(dot(c,c)>0.25)discard;gl_FragColor=vec4(vColor,1.0);}`;
+    function shader(type,source){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
+    program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vert));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
+    locations={pos:gl.getAttribLocation(program,'aPosition'),color:gl.getAttribLocation(program,'aColor'),rx:gl.getUniformLocation(program,'uRotX'),ry:gl.getUniformLocation(program,'uRotY'),zoom:gl.getUniformLocation(program,'uZoom'),size:gl.getUniformLocation(program,'uPointSize'),aspect:gl.getUniformLocation(program,'uAspect')};posBuffer=gl.createBuffer();colBuffer=gl.createBuffer();
+  }catch(err){console.warn('WebGL 初始化失败：',err);gl=null}}
+  let ctx2d=null;if(!gl){ctx2d=canvas.getContext('2d');}
+  function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);let w=Math.max(1,Math.round(canvas.clientWidth*dpr)),h=Math.max(1,Math.round(canvas.clientHeight*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}if(gl)gl.viewport(0,0,w,h)}
+  function upload(data){gpuCount=data.count;if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,posBuffer);gl.bufferData(gl.ARRAY_BUFFER,data.positions,gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,colBuffer);gl.bufferData(gl.ARRAY_BUFFER,data.colors,gl.STATIC_DRAW)}draw()}
+  function clearData(){gpuCount=0;draw()}
+  function draw(){resize();if(gl){gl.clearColor(.045,.069,.098,1);gl.clear(gl.COLOR_BUFFER_BIT);if(!gpuCount)return;gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,posBuffer);gl.enableVertexAttribArray(locations.pos);gl.vertexAttribPointer(locations.pos,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,colBuffer);gl.enableVertexAttribArray(locations.color);gl.vertexAttribPointer(locations.color,3,gl.UNSIGNED_BYTE,true,0,0);gl.uniform1f(locations.rx,model.rotX);gl.uniform1f(locations.ry,model.rotY);gl.uniform1f(locations.zoom,model.zoom);gl.uniform1f(locations.size,Number(els.size.value)*Math.min(window.devicePixelRatio||1,2));gl.uniform1f(locations.aspect,canvas.width/canvas.height);gl.drawArrays(gl.POINTS,0,gpuCount)}else if(ctx2d){ctx2d.clearRect(0,0,canvas.width,canvas.height);ctx2d.fillStyle='#0c121a';ctx2d.fillRect(0,0,canvas.width,canvas.height);if(!points)return;const count=Math.min(points.count,32000),step=Math.max(1,Math.floor(points.count/count));const cosX=Math.cos(model.rotX),sinX=Math.sin(model.rotX),cosY=Math.cos(model.rotY),sinY=Math.sin(model.rotY);let size=Number(els.size.value)*Math.min(window.devicePixelRatio||1,2),lastColor='';for(let i=0;i<points.count;i+=step){let j=i*3,x=points.positions[j],y=points.positions[j+1],z=points.positions[j+2],X=x*cosY+z*sinY,Z=-x*sinY+z*cosY,Y=y*cosX-Z*sinX;let scale=model.zoom*canvas.height*.35/(1.0+Z*.15);let xx=canvas.width/2+X*scale,yy=canvas.height/2-Y*scale;let c=`rgb(${points.colors[j]},${points.colors[j+1]},${points.colors[j+2]})`;if(c!==lastColor){ctx2d.fillStyle=c;lastColor=c}ctx2d.fillRect(xx,yy,size,size)}}}
+  return {draw,upload,clearData,usesWebGL:!!gl};
+})();
+let pointerDown=false,lastX=0,lastY=0;els.canvas.addEventListener('pointerdown',e=>{pointerDown=true;lastX=e.clientX;lastY=e.clientY;els.canvas.setPointerCapture(e.pointerId)});els.canvas.addEventListener('pointermove',e=>{if(!pointerDown||!points)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;model.rotY+=dx*.006;model.rotX+=dy*.006;model.rotX=Math.min(1.5,Math.max(-1.5,model.rotX));renderer.draw()});['pointerup','pointercancel'].forEach(t=>els.canvas.addEventListener(t,()=>pointerDown=false));els.canvas.addEventListener('wheel',e=>{if(!points)return;e.preventDefault();model.zoom=Math.max(.3,Math.min(5,model.zoom*Math.exp(-e.deltaY*.001)));renderer.draw()},{passive:false});
+$('resetView').addEventListener('click',()=>{model={rotX:0,rotY:0,zoom:1};renderer.draw()});$('frontView').addEventListener('click',()=>{model.rotX=0;model.rotY=0;renderer.draw()});
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>renderer.draw(),80)});
+function sleep(){return new Promise(r=>setTimeout(r,30))}
+els.generate.addEventListener('click',async()=>{if(busy||(sourceType==='image'?!pixels:!glbData))return;busy=true;els.generate.disabled=true;els.download.disabled=true;els.loading.classList.add('visible');els.loadingText.textContent=sourceType==='glb'?'正在提取真实三维彩色粒子…':'正在生成彩色粒子…';await sleep();try{let result=sourceType==='glb'?await glbEngine.sample(glbData,target,glbMode,Number(els.shell.value),str=>els.loadingText.textContent=str):createPoints(target);points=result;renderer.upload(points);els.empty.style.display='none';els.statCount.textContent=fmt(points.count);updateExportUI();els.coordinates.textContent=`X · Y · Z / RGB  |  ${fmt(points.count)} points`;els.stagelabel.textContent=(sourceType==='glb'?{'surface':'3D SURFACE','solid':'3D SOLID FILL','shell':'3D THICK SHELL'}[glbMode]:{'flat':'FLAT COLOR','relief':'LUMINANCE RELIEF','thick':'IMAGE THICKNESS'}[mode])+' · PLY READY';els.download.disabled=false;els.generateText.textContent='重新生成点云';notify(`已生成 ${fmt(points.count)} 个彩色粒子`)}catch(err){const msg=err?.message||'生成失败，请尝试减少粒子数量';notify(msg);els.note.textContent='生成失败：'+msg}finally{busy=false;els.generate.disabled=false;els.loading.classList.remove('visible')}});
+function updateExportUI(){
+  const fmt=els.exportFormat.value;
+  const desc={
+    ascii:['↓ 下载 ASCII PLY','ASCII PLY · XYZ + RGB 8-bit · 文本格式，更便于跨版本兼容'],
+    binary:['↓ 下载二进制 PLY','Binary little-endian PLY · XYZ + RGB 8-bit · 文件更小'],
+    xyz:['↓ 下载 XYZRGB 点云','XYZRGB 六列文本 · 作为 TD PLY 无法读取时的备用输入']
+  }[fmt];
+  els.download.textContent=desc[0];
+  els.exportHint.textContent=desc[1]+' · 自动使用英文文件名。请存到纯英文路径，如 C:/TD/';
+  if(points){const size=points.count*(fmt==='binary'?15:fmt==='ascii'?44:37)/1048576;els.statSize.innerHTML='≈ '+size.toFixed(2)+' <span class="unit">MB</span>'}
+}
+els.exportFormat.addEventListener('change', updateExportUI);
+// Keep exports in local browser memory; chunk ASCII output to avoid huge single strings.
+async function exportPointCloud(){
+  if(!points||busy)return;
+  busy=true;els.download.disabled=true;els.loading.classList.add('visible');
+  const format=els.exportFormat.value;
+  els.loadingText.textContent='正在生成 '+(format==='binary'?'Binary PLY':format==='ascii'?'ASCII PLY':'XYZRGB 点云')+'…';
+  await sleep();
+  try{
+    const {count,positions,colors}=points;
+    if(!Number.isSafeInteger(count)||count<1||positions.length<count*3||colors.length<count*3)throw new Error('粒子数组不完整');
+    let blob;
+    let ext='ply';
+    if(format==='binary'){
+      const header=`ply\nformat binary_little_endian 1.0\nelement vertex ${count}\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nend_header\n`;
+      const head=new TextEncoder().encode(header);
+      const buffer=new ArrayBuffer(count*15),view=new DataView(buffer);
+      for(let i=0;i<count;i++){
+        const at=i*15,j=i*3;
+        if(!Number.isFinite(positions[j])||!Number.isFinite(positions[j+1])||!Number.isFinite(positions[j+2]))throw new Error('存在无效坐标，请重新生成点云');
+        view.setFloat32(at,positions[j],true);view.setFloat32(at+4,positions[j+1],true);view.setFloat32(at+8,positions[j+2],true);
+        view.setUint8(at+12,colors[j]);view.setUint8(at+13,colors[j+1]);view.setUint8(at+14,colors[j+2]);
+      }
+      blob=new Blob([head,buffer],{type:'application/octet-stream'});
+    }else{
+      ext=format==='xyz'?'xyz':'ply';
+      const header=format==='ascii'
+        ?`ply\nformat ascii 1.0\nelement vertex ${count}\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nend_header\n`
+        :'x y z red green blue\n';
+      const parts=[header];let chunk=[];
+      for(let i=0;i<count;i++){
+        const j=i*3;
+        const x=positions[j],y=positions[j+1],z=positions[j+2];
+        if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))throw new Error('存在无效坐标，请重新生成点云');
+        chunk.push(`${x.toFixed(6)} ${y.toFixed(6)} ${z.toFixed(6)} ${colors[j]} ${colors[j+1]} ${colors[j+2]}\n`);
+        if(chunk.length>=5000){parts.push(chunk.join(''));chunk=[];if(i%50000===49999){els.loadingText.textContent=`正在编码 ${Math.round((i+1)/count*100)}% · ${count.toLocaleString()} 点`;await sleep()}}
+      }
+      if(chunk.length)parts.push(chunk.join(''));
+      blob=new Blob(parts,{type:'text/plain;charset=utf-8'});
+    }
+    // TouchDesigner older builds sometimes cannot open Unicode filenames or folder paths.
+    // Keep exported filenames 100% ASCII even when the original image/GLB name is Chinese.
+    const suffix=sourceType==='glb'?glbMode:mode;
+    const formatTag=format==='ascii'?'ascii':format==='xyz'?'xyzrgb':'binary';
+    const safeName=`td_${sourceType}_${suffix}_${count}pts_${formatTag}.${ext}`;
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=safeName;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),45000);
+    notify('点云文件已下载 · '+(format==='ascii'?'ASCII PLY':format==='xyz'?'XYZRGB 文本':'Binary PLY'));
+  }catch(err){console.error(err);notify('导出失败：'+(err?.message||'请尝试减少粒子数量'))}
+  finally{busy=false;els.loading.classList.remove('visible');els.download.disabled=false}
+}
+els.download.addEventListener('click',exportPointCloud);
+updateExportUI();
+syncSource();
+renderer.draw();
+})();
+</script>
+</body>
+</html>
